@@ -66,6 +66,13 @@ hl.window_rule({
         "max(20, min(cursor_y - 50, monitor_h - window_h + 20))" -- Y axis clamping
     },
 })
+hl.window_rule({
+	match = {
+		class = "^(org\\.kde\\.dolphin)$",
+		title = "^(Moving.*|Create New.*|Extract.*|Compress.*|Copying.*|Progress.*|Configure.*|Properties.*|Choose\\sApplication.*)$",
+	},
+	float = true,
+})
 
 -- Opacity Overrides
 local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
