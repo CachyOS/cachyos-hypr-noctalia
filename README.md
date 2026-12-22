@@ -51,3 +51,20 @@ You will want to configure a few user-specific things after setup. More reading 
 ### Location `noctalia settings` (Super + Z)
 * You can edit Noctalia settings here. I'd recommend going to the templates section and turning on any color templates for any apps you may use.
 * Also check out the plugins store for useful official and community plugins.
+
+## Shell completions
+The `hyprctl` completions that upstream Hyprland removed are shipped here for bash, fish, and zsh:
+
+* `/usr/share/bash-completion/completions/hyprctl`
+* `/usr/share/fish/vendor_completions.d/hyprctl.fish`
+* `/usr/share/zsh/site-functions/_hyprctl`
+
+They are generated from `hyprctl.usage` with [complgen](https://github.com/adaszko/complgen):
+
+```sh
+complgen --bash usr/share/bash-completion/completions/hyprctl hyprctl.usage
+complgen --fish usr/share/fish/vendor_completions.d/hyprctl.fish hyprctl.usage
+complgen --zsh  usr/share/zsh/site-functions/_hyprctl hyprctl.usage
+```
+
+If the completions are stale after a Hyprland update, regenerate them with a newer complgen and update `hyprctl.usage` for any new commands.

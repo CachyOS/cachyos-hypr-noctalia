@@ -1,0 +1,189 @@
+# Shell completion grammar for hyprctl, compiled with complgen:
+# https://github.com/adaszko/complgen
+#
+# Hyprland stopped shipping hyprctl shell completions upstream (hyprwm/Hyprland#16419).
+# This grammar covers the commands Hyprland registers on its socket1 IPC plus the
+# requests hyprctl handles locally (hyprpaper, hyprsunset, instances, --batch).
+#
+# Regenerate the shell scripts from the repository root with:
+#   complgen --bash usr/share/bash-completion/completions/hyprctl hyprctl.usage
+#   complgen --fish usr/share/fish/vendor_completions.d/hyprctl.fish hyprctl.usage
+#   complgen --zsh  usr/share/zsh/site-functions/_hyprctl hyprctl.usage
+
+hyprctl [<FLAG>]... <COMMAND> [<FLAG>]...;
+
+<FLAG>
+    = (-j) "Output in JSON format"
+    | (-r) "Refresh state after issuing the command"
+    | (-q | --quiet) "Disable the output of hyprctl"
+    | (-i <INSTANCE> | --instance <INSTANCE>) "Specify the Hyprland instance"
+    | (--batch <_>...) "Execute a batch of commands separated by ;"
+    | (--help) "Print help"
+    ;
+
+<INSTANCE> = (<NUM> | <INSTANCE_SIGNATURE>);
+<INSTANCE_SIGNATURE> = {{{ hyprctl instances 2>/dev/null | sed -n 's/^instance \(.*\):$/\1/p' }}};
+
+<COMMAND>
+    = (activewindow) "Get the active window name and its properties"
+    | (activeworkspace) "Get the active workspace name and its properties"
+    | (animations) "Get the current config'd info about animations and beziers"
+    | (binds) "List all registered binds"
+    | (clients [-a]) "List all windows with their properties; -a includes unmapped windows"
+    | (configerrors) "List all current config parsing errors"
+    | (cursorpos) "Get the current cursor position in global layout coordinates"
+    | (decorations <WINDOW>) "List all decorations and their info"
+    | (deprecated-config) "List deprecated config options that are in use"
+    | (descriptions) "Return parsable JSON with all config options, descriptions, value types and ranges"
+    | (devices) "List all connected keyboards and mice"
+    | (dismissnotify [<NUM>]) "Dismiss all or up to AMOUNT notifications"
+    | (dispatch <DISPATCHER>) "Issue a dispatch to call a keybind dispatcher with an argument"
+    | (eval <_>...) "Issue a Lua string to execute"
+    | (getoption <OPTION>) "Get the config option status (values)"
+    | (getprop <WINDOW> <PROP>) "Get a window property"
+    | (globalshortcuts) "List all global shortcuts"
+    | (hyprpaper <HYPRPAPER>) "Interact with hyprpaper if present"
+    | (hyprsunset <HYPRSUNSET>) "Interact with hyprsunset if present"
+    | (instances) "List all running Hyprland instances and their info"
+    | (kill) "Get into a kill mode, where you can kill an app by clicking on it"
+    | (layers) "List all the surface layers"
+    | (locked) "Get the current session lock state"
+    | (monitors [all]) "List active outputs with their properties; 'all' includes disabled outputs"
+    | (notify <NOTIFY_ICON> <NUM> <_> <_>...) "Send a notification using the built-in Hyprland notification system"
+    | (output <OUTPUT>) "Add or remove fake outputs on a specific backend"
+    | (plugin <PLUGIN>) "Interact with a plugin"
+    | (reload [<RELOAD>]) "Force reload the config"
+    | (reloadshaders) "Force the renderer to reload all resources and outputs"
+    | (repl [<_>]...) "Enter interactive Lua REPL mode or issue a Lua string and print the result"
+    | (rollinglog [-f | --follow]) "Print tail of the log; -f/--follow keeps printing new lines"
+    | (setcursor <_> <NUM>) "Set the cursor theme and reload the cursor manager"
+    | (seterror <SETERROR>) "Set the hyprctl error string"
+    | (splash) "Print the current random splash"
+    | (status) "Get internal status information like config format or backend"
+    | (submap) "Get the current submap name"
+    | (switchxkblayout <KEYBOARD> <SWITCHXKBLAYOUT_CMD>) "Set the xkb layout index for a keyboard"
+    | (systeminfo [-c | --config]) "Print system info; -c/--config includes the config"
+    | (version) "Print the Hyprland version: flags, commit and branch of build"
+    | (workspacerules) "Get the list of defined workspace rules"
+    | (workspaces) "List all workspaces with their properties"
+    ;
+
+<RELOAD>
+    = (config-only) "Reload the config but not the monitors"
+    | (full-reset) "Reset and reload the config manager"
+    ;
+
+<SETERROR>
+    = (disable) "Remove the error overlay"
+    | <_> <_>...
+    ;
+
+<HYPRPAPER>
+    = (wallpaper <WALLPAPER>) "Set a wallpaper: monitor,path[,fit_mode]"
+    | (listactive) "List active wallpapers"
+    ;
+
+<WALLPAPER> = (<MONITOR_NAME>,<PATH>[,<FIT>]);
+
+<FIT>
+    = (cover) "Cover the monitor"
+    | (contain) "Contain within the monitor"
+    | (tile) "Tile across the monitor"
+    | (fit | stretch) "Stretch to fill the monitor"
+    ;
+
+<HYPRSUNSET>
+    = (temperature <NUM>) "Enable blue-light filter"
+    | (identity) "Disable blue-light filter"
+    | (gamma <NUM>) "Enable gamma filter"
+    ;
+
+<NOTIFY_ICON>
+    = (0) "Warning"
+    | (1) "Info"
+    | (2) "Hint"
+    | (3) "Error"
+    | (4) "Confused"
+    | (5) "Ok"
+    | (6 | -1) "No icon"
+    ;
+
+<OUTPUT>
+    = (create <OUTPUT_BACKEND> <_>) "Create a new virtual output"
+    | (remove <MONITORS>) "Remove a virtual output by name"
+    ;
+
+<OUTPUT_BACKEND>
+    = (wayland) "Add a wayland backend output"
+    | (x11) "Add an x11 backend output"
+    | (headless) "Add a headless backend output"
+    | (auto) "Let Hyprland pick the backend"
+    ;
+
+<PLUGIN>
+    = (load <PATH>) "Load a plugin by absolute path"
+    | (unload <PATH>) "Unload a plugin by absolute path"
+    | (list) "List all loaded plugins"
+    ;
+
+<SWITCHXKBLAYOUT_CMD>
+    = (next) "Next layout"
+    | (prev) "Previous layout"
+    | <NUM>
+    ;
+
+<DISPATCHER> = (<DISPATCHER_CALL> || <_>...);
+
+# Hyprland's Lua config uses dispatch objects (hl.dsp.*) and `hyprctl dispatch`
+# takes the same Lua expression. The list is read from the Lua API stubs that
+# ship with the hyprland package so it tracks newer Hyprland releases.
+<DISPATCHER_CALL> = {{{ awk '
+/^---@class HL\.Dsp/ {
+    in_dsp = 1
+    ns = $2
+    sub(/^HL\.Dsp/, "", ns)
+    sub(/Namespace$/, "", ns)
+    if (ns == "")
+        prefix = "hl.dsp."
+    else
+        prefix = "hl.dsp." tolower(substr(ns, 1, 1)) substr(ns, 2) "."
+    next
+}
+in_dsp && /^local __HL_/ { in_dsp = 0; next }
+in_dsp && /^---@field / && $2 ~ /^[a-z_]+$/ { print prefix $2 "()" }
+' /usr/share/hypr/stubs/hl.meta.lua 2>/dev/null }}};
+
+<WINDOW> = (<WINDOW_CLASS> || <_>);
+<WINDOW_CLASS> = {{{ hyprctl clients 2>/dev/null | sed -n 's/^[[:space:]]*class: //p' | sort -u }}};
+
+<MONITORS> = (<MONITOR_NAME> || <_>);
+<MONITOR_NAME> = {{{ hyprctl monitors 2>/dev/null | sed -n 's/^Monitor \([^ ]*\).*/\1/p' }}};
+
+<KEYBOARD>
+    = ((all | main | current) || <KEYBOARD_NAME>);
+<KEYBOARD_NAME> = {{{ hyprctl devices 2>/dev/null | awk '/Keyboard at / { getline; sub(/^[[:space:]]+/, ""); print }' }}};
+
+<OPTION> = (<OPTION_NAME> || <_>);
+<OPTION_NAME> = {{{
+    { hyprctl -j descriptions 2>/dev/null | sed -n 's/.*"name": *"\([^"]*\)".*/\1/p' | tr ':-' '._'
+      sed -n "s/^---@field \['\([^']*\)'\].*/\1/p" /usr/share/hypr/stubs/hl.meta.lua 2>/dev/null
+    } | sort -u
+}}};
+
+<PROP>
+    = (animation)
+    | (max_size) | (min_size)
+    | (opacity) | (opacity_inactive) | (opacity_fullscreen)
+    | (opacity_override) | (opacity_inactive_override) | (opacity_fullscreen_override)
+    | (active_border_color) | (inactive_border_color)
+    | (allows_input) | (decorate) | (focus_on_activate) | (keep_aspect_ratio)
+    | (nearest_neighbor) | (no_anim) | (no_blur) | (no_dim) | (no_focus)
+    | (no_max_size) | (no_shadow) | (no_glow) | (no_wobble) | (no_shortcuts_inhibit)
+    | (opaque) | (dim_around) | (force_rgbx) | (sync_fullscreen) | (immediate)
+    | (xray) | (render_unfocused) | (no_follow_mouse) | (no_screen_share)
+    | (no_vrr) | (no_auto_hdr) | (persistent_size) | (stay_focused)
+    | (idle_inhibit) | (border_size) | (rounding) | (rounding_power)
+    | (scroll_mouse) | (scroll_touchpad)
+    ;
+
+<NUM> = <_>;
