@@ -53,7 +53,15 @@ for i = 1, NUM_WPM do
 end
 
 -- Move & Resize with mouse
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
+-- Pass the click through while the window switcher is open, so its close button works
+hl.bind(mainMod .. " + mouse:272", function()
+    for _, layer in ipairs(hl.get_layers({ namespace = "noctalia-window-switcher" })) do
+        if layer.mapped then
+            return { ok = true, pass_event = true }
+        end
+    end
+    return hl.dispatch(hl.dsp.window.drag())
+end)
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
 -- Zoom
